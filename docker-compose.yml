@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chamados
+      POSTGRES_PASSWORD: chamados
+      POSTGRES_DB: chamados
+    volumes:
+      - chamados_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chamados"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://chamados:chamados@db:5432/chamados
+      DB_SSL: "false"
+      PORT: 3000
+      ADMIN_USER: admin
+      ADMIN_PASS: troque-esta-senha
+      SESSION_SECRET: troque-este-segredo-por-algo-aleatorio-e-longo
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+
+volumes:
+  chamados_pgdata:
