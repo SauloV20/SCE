@@ -1,32 +1,50 @@
 # Central de Chamados — SUPORTE.TI (versão em nuvem)
 
-Sistema de abertura e gestão de chamados de suporte técnico (help desk), agora com
-**backend em Node.js/Express**, **banco de dados PostgreSQL** e **login**, pronto para
-ser usado por toda a equipe a partir de qualquer lugar.
+Sistema de abertura e gestão de chamados de suporte técnico (help desk), com
+**backend em Node.js/Express**, **banco de dados PostgreSQL**, **login individual
+por técnico**, **área administrativa**, **dashboard de indicadores** e **layout
+adaptado para celular** — pronto para ser usado por toda a equipe, de qualquer
+lugar e qualquer dispositivo.
 
-## O que mudou em relação à versão original
+## O que tem nesta versão
 
-- Os dados deixaram de ficar no `localStorage` do navegador e passaram a ser
-  salvos em um **banco de dados PostgreSQL real**, compartilhado por todos os usuários.
-- Foi adicionado um **backend em Node/Express** que expõe uma API REST (`/api/...`).
-- Foi adicionada uma **tela de login** simples (usuário/senha únicos da equipe,
-  configuráveis por variável de ambiente).
-- O projeto ganhou `Dockerfile` e `docker-compose.yml`, podendo ser hospedado em
-  praticamente qualquer provedor de nuvem ou servidor próprio.
+- Dados salvos em **PostgreSQL**, compartilhados por toda a equipe.
+- **Login individual**: cada técnico/admin tem seu próprio usuário e senha
+  (senhas armazenadas com hash bcrypt, nunca em texto puro).
+- **Área do Administrador** (`/admin.html`), visível e acessível **somente**
+  para usuários com papel de administrador — a proteção é feita no servidor,
+  não apenas escondendo o link na tela.
+- **Página "Finalizar & Dashboard"** (`/finalizar.html`): mostra indicadores
+  úteis (chamados ativos, resolvidos hoje, tempo médio de resolução, carga por
+  técnico, distribuição por categoria/prioridade) e permite finalizar chamados
+  registrando a solução aplicada.
+- **Layout responsivo**: no celular a tabela de chamados vira uma lista de
+  cartões, os modais ocupam a tela toda (mais fáceis de usar com o dedo), os
+  campos usam tamanho de fonte que evita zoom automático do iOS, e há um botão
+  flutuante (+) para abrir "Novo chamado" rapidamente.
+- Reforços de segurança (veja a seção dedicada abaixo).
 
 ## Estrutura do projeto
 
 ```
 chamados/
-├── server.js              # Servidor Express (API REST + login + arquivos estáticos)
+├── server.js                 # Servidor Express: API REST, autenticação, segurança
 ├── db/
-│   ├── index.js            # Conexão com PostgreSQL
-│   └── schema.sql           # Estrutura das tabelas (criada automaticamente)
+│   ├── index.js               # Conexão com PostgreSQL + criação do 1º administrador
+│   └── schema.sql              # Estrutura das tabelas (criada/migrada automaticamente)
 ├── public/
-│   ├── index.html           # Tela principal do sistema
-│   ├── login.html           # Tela de login
-│   ├── css/styles.css
-│   └── js/app.js            # Lógica do front-end (consome a API)
+│   ├── index.html              # Tela principal (lista e abertura de chamados)
+│   ├── finalizar.html          # Dashboard + finalização de chamados
+│   ├── admin.html              # Área administrativa (gestão de usuários)
+│   ├── login.html              # Tela de login
+│   ├── css/
+│   │   ├── styles.css           # Estilos gerais + responsividade mobile
+│   │   └── login.css            # Estilos da tela de login
+│   └── js/
+│       ├── app.js               # Lógica da tela principal
+│       ├── finalizar.js         # Lógica do dashboard/finalização
+│       ├── admin.js             # Lógica da área administrativa
+│       └── login.js             # Lógica da tela de login
 ├── package.json
 ├── Dockerfile
 ├── docker-compose.yml
@@ -42,13 +60,11 @@ docker compose up --build
 ```
 
 Isso sobe automaticamente o banco PostgreSQL **e** a aplicação. Acesse
-`http://localhost:3000`, faça login com:
+`http://localhost:3000` e faça login com o usuário administrador inicial
+definido no `docker-compose.yml` (`ADMIN_BOOTSTRAP_USER` / `ADMIN_BOOTSTRAP_PASS`).
 
-- usuário: `admin`
-- senha: `troque-esta-senha` (definida no `docker-compose.yml`)
-
-**Antes de usar a sério**, edite as variáveis `ADMIN_USER`, `ADMIN_PASS` e
-`SESSION_SECRET` dentro do `docker-compose.yml`.
+**Antes de usar a sério**, edite `ADMIN_BOOTSTRAP_USER`, `ADMIN_BOOTSTRAP_PASS` e
+`SESSION_SECRET` no `docker-compose.yml` com valores próprios e fortes.
 
 ## Rodando localmente sem Docker
 
@@ -78,10 +94,12 @@ duas opções simples e com camada gratuita/baixo custo:
 4. Em **Environment**, adicione as variáveis:
    - `DATABASE_URL` = a Internal Database URL copiada no passo 2
    - `DB_SSL` = `true`
-   - `ADMIN_USER`, `ADMIN_PASS`, `SESSION_SECRET` = defina valores próprios
+   - `ADMIN_BOOTSTRAP_USER`, `ADMIN_BOOTSTRAP_PASS` = usuário/senha do 1º admin
+   - `SESSION_SECRET` = uma string aleatória longa (ex: `openssl rand -hex 32`)
    - `NODE_ENV` = `production`
 5. Deploy. O Render fornece uma URL pública (`https://seu-app.onrender.com`) —
-   compartilhe com a equipe.
+   compartilhe com a equipe. Funciona no navegador do celular normalmente,
+   sem precisar instalar nada.
 
 ### Opção 2 — Railway.app
 
@@ -89,14 +107,12 @@ duas opções simples e com camada gratuita/baixo custo:
 2. Adicione um segundo serviço a partir do seu repositório Git — o Railway detecta o
    `Dockerfile` sozinho.
 3. No serviço da aplicação, em "Variables", adicione uma referência à variável
-   `DATABASE_URL` do serviço PostgreSQL (Railway permite linkar automaticamente) e as
-   demais variáveis (`ADMIN_USER`, `ADMIN_PASS`, `SESSION_SECRET`, `DB_SSL=true`,
+   `DATABASE_URL` do serviço PostgreSQL e as demais variáveis
+   (`ADMIN_BOOTSTRAP_USER`, `ADMIN_BOOTSTRAP_PASS`, `SESSION_SECRET`, `DB_SSL=true`,
    `NODE_ENV=production`).
 4. Gere um domínio público em "Settings > Networking".
 
 ### Opção 3 — Servidor próprio / VPS da empresa (Docker)
-
-Se a empresa já tem um servidor (VPS, servidor on-premise, etc.):
 
 ```bash
 git clone <seu-repositorio>
@@ -106,19 +122,50 @@ docker compose up -d --build
 ```
 
 Configure um proxy reverso (Nginx, Caddy ou Traefik) na frente para expor com HTTPS
-em um domínio da empresa, por exemplo `chamados.suaempresa.com.br`.
+em um domínio da empresa, por exemplo `chamados.suaempresa.com.br` — HTTPS é
+importante inclusive para o acesso funcionar bem em navegadores de celular.
 
-## Login e usuários
+## Login, usuários e permissões
 
-Por padrão existe **um único usuário/senha compartilhado** pela equipe de TI,
-definido via variáveis de ambiente `ADMIN_USER` e `ADMIN_PASS`. É o modelo mais simples
-para começar. Se depois você quiser login individual por técnico (cada um com seu
-próprio usuário e histórico de ações), posso evoluir o sistema para isso — é só pedir.
+- Na **primeira execução**, o sistema cria automaticamente um administrador usando
+  `ADMIN_BOOTSTRAP_USER` / `ADMIN_BOOTSTRAP_PASS`. Depois disso essas variáveis não
+  têm mais efeito.
+- **Faça login com esse administrador e troque a senha (ou crie seu usuário
+  definitivo) imediatamente.**
+- Novos usuários (técnicos ou administradores) são criados pela **Área do
+  Administrador** (`/admin.html`), dentro do próprio sistema — não é mais
+  necessário editar variáveis de ambiente para adicionar alguém à equipe.
+- Um administrador pode: criar usuários, promover/rebaixar entre "técnico" e
+  "administrador", ativar/desativar contas e redefinir senhas. O sistema impede
+  remover ou desativar o último administrador ativo, para a equipe nunca ficar
+  sem acesso à área administrativa.
+- Qualquer pessoa logada pode trocar a própria senha pela API `/api/me/senha`.
+
+## Segurança
+
+Pontos corrigidos/reforçados nesta versão:
+
+- **Sem mais usuário/senha único compartilhado** — cada pessoa tem login próprio,
+  o que também permite saber quem fez o quê (comentários e finalizações são
+  assinados pelo usuário autenticado, nunca por um texto livre enviado pelo cliente).
+- **Senhas com hash bcrypt** (nunca gravadas em texto puro).
+- **Limite de tentativas de login** (rate limiting) para dificultar força bruta,
+  além de um limite geral na API contra abuso.
+- **Cabeçalhos de segurança HTTP** via Helmet, incluindo uma Content-Security-Policy
+  que bloqueia scripts inline (proteção adicional contra XSS).
+- **Sessão renovada no login** (evita fixação de sessão) e cookies `httpOnly`,
+  `sameSite=strict` e `secure` em produção.
+- **Área administrativa protegida no servidor**: quem não é admin recebe redirecionamento
+  antes mesmo do HTML da página ser enviado — não depende de esconder um botão no
+  front-end.
+- **Validação e limite de tamanho de todos os campos** enviados pelo cliente
+  (título, descrição, categoria, prioridade, status, etc.), com listas de valores
+  permitidos no servidor.
+- O servidor **recusa iniciar em produção** sem um `SESSION_SECRET` forte definido.
+- Textos exibidos na tela sempre passam por escape antes de ir para o HTML
+  (proteção contra XSS armazenado).
 
 ## Backup dos dados
-
-Como os dados agora ficam no PostgreSQL, faça backups periódicos com `pg_dump`,
-por exemplo:
 
 ```bash
 pg_dump "$DATABASE_URL" > backup-chamados-$(date +%Y%m%d).sql
@@ -131,6 +178,7 @@ backup automático do banco.
 
 - Node.js + Express (backend / API REST)
 - PostgreSQL (banco de dados)
-- express-session (login/autenticação)
-- HTML5, CSS3, JavaScript puro (front-end, sem frameworks)
+- express-session + bcryptjs (login individual e senhas com hash)
+- helmet + express-rate-limit (segurança HTTP e proteção contra força bruta)
+- HTML5, CSS3, JavaScript puro (front-end responsivo, sem frameworks)
 - Docker / Docker Compose (empacotamento e deploy)

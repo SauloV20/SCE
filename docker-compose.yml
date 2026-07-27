@@ -26,9 +26,9 @@ services:
       DATABASE_URL: postgres://chamados:chamados@db:5432/chamados
       DB_SSL: "false"
       PORT: 3000
-      ADMIN_USER: admin
-      ADMIN_PASS: troque-esta-senha
-      SESSION_SECRET: troque-este-segredo-por-algo-aleatorio-e-longo
+      ADMIN_BOOTSTRAP_USER: admin
+      ADMIN_BOOTSTRAP_PASS: troque-esta-senha-antes-do-primeiro-login
+      SESSION_SECRET: troque-este-segredo-por-algo-aleatorio-e-longo-gerado-com-openssl
       NODE_ENV: production
     ports:
       - "3000:3000"

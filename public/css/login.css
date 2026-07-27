@@ -1,0 +1,25 @@
+.login-wrap{
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px;
+}
+.login-card{
+  width:100%; max-width:360px; background:var(--panel); border:1px solid var(--border);
+  border-radius:12px; padding:28px;
+}
+.login-brand{ display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+.login-brand .brand-mark{
+  width:34px; height:34px; border-radius:8px; background:var(--accent, #6ee7b7);
+  display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono', monospace;
+  font-weight:700; color:#0a0a0a;
+}
+.login-card label{ display:block; font-size:12px; color:var(--text-faint); margin:14px 0 6px; }
+.login-card input{
+  width:100%; padding:12px; border-radius:8px; border:1px solid var(--border);
+  background:var(--bg-elevated, #14141a); color:var(--text); font-size:16px;
+}
+.login-error{ color:var(--danger); font-size:13px; margin-top:12px; min-height:16px; }
+.login-btn{ width:100%; margin-top:18px; justify-content:center; padding:13px 18px; }
+
+@media (max-width:480px){
+  .login-card{ padding:22px; border-radius:14px; }
+}

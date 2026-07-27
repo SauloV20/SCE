@@ -59,7 +59,9 @@ async function checkSession(){
       return false;
     }
     const badge = document.getElementById('userBadge');
-    if(badge) badge.textContent = data.usuario ? `usuário: ${data.usuario}` : '';
+    if(badge) badge.textContent = data.nome || data.usuario ? `${data.nome || data.usuario}` : '';
+    const navAdmin = document.getElementById('navAdmin');
+    if(navAdmin && data.role === 'admin') navAdmin.style.display = '';
     return true;
   }catch(e){
     window.location.href = '/login.html';
@@ -133,7 +135,7 @@ function render(){
       const tr = document.createElement('tr');
       tr.addEventListener('click', ()=> openDetalhe(t.id));
       tr.innerHTML = `
-        <td>
+        <td data-label="Chamado">
           <div class="id-badge">
             <span class="prio-strip" style="background:var(${prioColorVar[t.prioridade]})"></span>
             <div>
@@ -142,12 +144,12 @@ function render(){
             </div>
           </div>
         </td>
-        <td>${escapeHtml(t.solicitante)}${t.setor ? '<div class="sub">'+escapeHtml(t.setor)+'</div>' : ''}</td>
-        <td>${escapeHtml(t.categoria)}</td>
-        <td><span class="badge" style="color:var(${prioColorVar[t.prioridade]}); border-color:var(${prioColorVar[t.prioridade]})"><span class="bdot" style="background:var(${prioColorVar[t.prioridade]})"></span>${t.prioridade}</span></td>
-        <td><span class="badge" style="color:var(${statusColorVar[t.status]}); border-color:var(${statusColorVar[t.status]})"><span class="bdot" style="background:var(${statusColorVar[t.status]})"></span>${t.status}</span></td>
-        <td>${t.tecnico ? escapeHtml(t.tecnico) : '<span style="color:var(--text-faint)">não atribuído</span>'}</td>
-        <td class="mono" style="color:var(--text-faint); font-size:12px;">${fmtDateTime(t.atualizado_em)}</td>
+        <td data-label="Solicitante">${escapeHtml(t.solicitante)}${t.setor ? '<div class="sub">'+escapeHtml(t.setor)+'</div>' : ''}</td>
+        <td data-label="Categoria">${escapeHtml(t.categoria)}</td>
+        <td data-label="Prioridade"><span class="badge" style="color:var(${prioColorVar[t.prioridade]}); border-color:var(${prioColorVar[t.prioridade]})"><span class="bdot" style="background:var(${prioColorVar[t.prioridade]})"></span>${t.prioridade}</span></td>
+        <td data-label="Status"><span class="badge" style="color:var(${statusColorVar[t.status]}); border-color:var(${statusColorVar[t.status]})"><span class="bdot" style="background:var(${statusColorVar[t.status]})"></span>${t.status}</span></td>
+        <td data-label="Técnico">${t.tecnico ? escapeHtml(t.tecnico) : '<span style="color:var(--text-faint)">não atribuído</span>'}</td>
+        <td data-label="Atualizado" class="mono" style="color:var(--text-faint); font-size:12px;">${fmtDateTime(t.atualizado_em)}</td>
       `;
       body.appendChild(tr);
     });
@@ -186,13 +188,15 @@ document.getElementById('filterCategoria').addEventListener('change', render);
 document.getElementById('sortSelect').addEventListener('change', render);
 
 // ---------- Novo chamado ----------
-document.getElementById('btnNovo').addEventListener('click', ()=>{
+function abrirNovoChamado(){
   ['fTitulo','fSolicitante','fSetor','fDescricao','fTecnico'].forEach(id=> document.getElementById(id).value='');
   document.getElementById('fCategoria').value = 'Hardware';
   document.getElementById('fPrioridade').value = 'Média';
   openOverlay('overlayNovo');
   setTimeout(()=> document.getElementById('fTitulo').focus(), 50);
-});
+}
+document.getElementById('btnNovo').addEventListener('click', abrirNovoChamado);
+document.getElementById('fabNovo')?.addEventListener('click', abrirNovoChamado);
 
 document.getElementById('btnSalvarNovo').addEventListener('click', async ()=>{
   const titulo = document.getElementById('fTitulo').value.trim();

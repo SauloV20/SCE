@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>SUPORTE.TI // Finalizar &amp; Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">//</div>
+    <div class="brand-text">
+      <span class="t1">Suporte.TI</span>
+      <span class="t2">Finalizar &amp; Dashboard</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="clock"><span class="dot"></span><span id="clockText">—</span></div>
+    <span id="userBadge" style="color:var(--text-faint); font-size:12px; margin-right:4px;"></span>
+    <button class="btn-ghost" id="btnLogout" style="padding:6px 12px;">Sair</button>
+  </div>
+</div>
+
+<nav class="app-nav">
+  <a href="/">Chamados</a>
+  <a href="/finalizar.html" class="active">Finalizar &amp; Dashboard</a>
+  <a href="/admin.html" id="navAdmin" style="display:none;">Administração</a>
+</nav>
+
+<div class="main" style="padding:24px 28px 60px;">
+
+  <div class="dash-grid" id="dashStats">
+    <div class="stat-card" style="--stat-glow:rgba(96,165,250,0.5)">
+      <div class="stat-label">Chamados ativos</div>
+      <div class="stat-value" id="statAtivos" style="color:var(--st-aberto)">0</div>
+    </div>
+    <div class="stat-card" style="--stat-glow:rgba(52,211,153,0.5)">
+      <div class="stat-label">Resolvidos hoje</div>
+      <div class="stat-value" id="statResolvidosHoje" style="color:var(--st-resolvido)">0</div>
+    </div>
+    <div class="stat-card" style="--stat-glow:rgba(79,224,204,0.5)">
+      <div class="stat-label">Tempo médio de resolução</div>
+      <div class="stat-value" id="statTempoMedio" style="color:var(--accent); font-size:20px;">—</div>
+    </div>
+    <div class="stat-card" style="--stat-glow:rgba(251,191,36,0.5)">
+      <div class="stat-label">Chamado aberto mais antigo</div>
+      <div class="stat-value" id="statMaisAntigo" style="color:var(--st-andamento); font-size:16px;">—</div>
+    </div>
+  </div>
+
+  <div class="dash-two-col">
+    <div class="dash-section">
+      <h3>Chamados ativos por prioridade</h3>
+      <div id="barsPrioridade"></div>
+    </div>
+    <div class="dash-section">
+      <h3>Chamados por categoria</h3>
+      <div id="barsCategoria"></div>
+    </div>
+  </div>
+
+  <div class="dash-section">
+    <h3>Carga de trabalho por técnico (chamados ativos)</h3>
+    <div id="barsTecnico"></div>
+  </div>
+
+  <div class="dash-section">
+    <h3>Chamados abertos para finalizar</h3>
+    <div class="finalizar-list" id="listaParaFinalizar"></div>
+    <div class="empty-state" id="finalizarEmpty" style="display:none;">
+      <div class="big">// nenhum chamado pendente</div>
+      <div>Todos os chamados foram finalizados. Bom trabalho!</div>
+    </div>
+  </div>
+
+  <div class="dash-section">
+    <h3>Finalizados recentemente</h3>
+    <div class="finalizar-list" id="listaFinalizados"></div>
+  </div>
+
+</div>
+
+<!-- Modal: finalizar chamado -->
+<div class="overlay" id="overlayFinalizar">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="fzTitulo">—</h3>
+        <div class="mono-sub" id="fzSub">—</div>
+      </div>
+      <button class="icon-btn" data-close="overlayFinalizar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Status final</label>
+        <select id="fzStatus">
+          <option value="Resolvido">Resolvido</option>
+          <option value="Fechado">Fechado</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Como o problema foi resolvido</label>
+        <textarea id="fzResolucao" placeholder="Descreva a solução aplicada, peças trocadas, orientações passadas ao solicitante etc."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" data-close="overlayFinalizar">Cancelar</button>
+      <button class="btn-primary" id="btnConfirmarFinalizar">Finalizar chamado</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/finalizar.js"></script>
+</body>
+</html>

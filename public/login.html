@@ -2,33 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>SUPORTE.TI // Login</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
-<style>
-  .login-wrap{
-    min-height:100vh; display:flex; align-items:center; justify-content:center;
-  }
-  .login-card{
-    width:100%; max-width:360px; background:var(--panel); border:1px solid var(--border);
-    border-radius:12px; padding:28px;
-  }
-  .login-brand{ display:flex; align-items:center; gap:10px; margin-bottom:22px; }
-  .login-brand .brand-mark{
-    width:34px; height:34px; border-radius:8px; background:var(--accent, #6ee7b7);
-    display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono', monospace;
-    font-weight:700; color:#0a0a0a;
-  }
-  .login-card label{ display:block; font-size:12px; color:var(--text-faint); margin:14px 0 6px; }
-  .login-card input{
-    width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border);
-    background:var(--bg-elevated, #14141a); color:var(--text); font-size:14px;
-  }
-  .login-error{ color:var(--danger); font-size:13px; margin-top:12px; min-height:16px; }
-  .login-btn{ width:100%; margin-top:18px; }
-</style>
+<link rel="stylesheet" href="css/login.css">
 </head>
 <body>
 <div class="login-wrap">
@@ -48,30 +27,6 @@
     <button type="submit" class="btn-primary login-btn">Entrar</button>
   </form>
 </div>
-
-<script>
-document.getElementById('loginForm').addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  const usuario = document.getElementById('usuario').value.trim();
-  const senha = document.getElementById('senha').value;
-  const errEl = document.getElementById('loginError');
-  errEl.textContent = '';
-  try{
-    const res = await fetch('/api/login', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ usuario, senha })
-    });
-    const data = await res.json();
-    if(res.ok){
-      window.location.href = '/';
-    } else {
-      errEl.textContent = data.error || 'Falha ao entrar.';
-    }
-  }catch(err){
-    errEl.textContent = 'Erro de conexão com o servidor.';
-  }
-});
-</script>
+<script src="js/login.js"></script>
 </body>
 </html>

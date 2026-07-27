@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>SUPORTE.TI // Administração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">//</div>
+    <div class="brand-text">
+      <span class="t1">Suporte.TI</span>
+      <span class="t2">Administração</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="clock"><span class="dot"></span><span id="clockText">—</span></div>
+    <span id="userBadge" style="color:var(--text-faint); font-size:12px; margin-right:4px;"></span>
+    <button class="btn-ghost" id="btnLogout" style="padding:6px 12px;">Sair</button>
+  </div>
+</div>
+
+<nav class="app-nav">
+  <a href="/">Chamados</a>
+  <a href="/finalizar.html">Finalizar &amp; Dashboard</a>
+  <a href="/admin.html" class="active">Administração</a>
+</nav>
+
+<div class="main" style="padding:24px 28px 60px;">
+
+  <div class="admin-panel">
+    <h3 class="section-title" style="margin-bottom:16px;">Novo usuário</h3>
+    <div class="form-grid2">
+      <div class="form-row">
+        <label>Nome</label>
+        <input type="text" id="nNome" placeholder="Nome completo">
+      </div>
+      <div class="form-row">
+        <label>Usuário (login)</label>
+        <input type="text" id="nUsuario" placeholder="ex: joao.silva" autocomplete="off">
+      </div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-row">
+        <label>Senha provisória</label>
+        <input type="password" id="nSenha" placeholder="mínimo 8 caracteres" autocomplete="new-password">
+      </div>
+      <div class="form-row">
+        <label>Papel</label>
+        <select id="nRole">
+          <option value="tecnico">Técnico</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary" id="btnCriarUsuario">Criar usuário</button>
+  </div>
+
+  <div class="admin-panel">
+    <h3 class="section-title" style="margin-bottom:16px;">Usuários cadastrados</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Usuário</th>
+            <th>Papel</th>
+            <th>Status</th>
+            <th>Criado em</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="usuariosBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal: redefinir senha -->
+<div class="overlay" id="overlaySenha">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3>Redefinir senha</h3>
+        <div class="mono-sub" id="senhaSub">—</div>
+      </div>
+      <button class="icon-btn" data-close="overlaySenha">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Nova senha</label>
+        <input type="password" id="novaSenhaInput" placeholder="mínimo 8 caracteres" autocomplete="new-password">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" data-close="overlaySenha">Cancelar</button>
+      <button class="btn-primary" id="btnConfirmarSenha">Salvar nova senha</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/admin.js"></script>
+</body>
+</html>
